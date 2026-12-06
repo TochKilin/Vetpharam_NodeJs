@@ -36,10 +36,12 @@ const authenticate = asyncHandler(async (req, res, next) => {
   next();
 });
 
-// Allow admins, or users holding at least one of the given permissions 
+
+// Allow admins or users holding at least one of the given permissions 
 const authorize = (...permissions) => (req, res, next) => {
   const { roles, permissions: owned } = req.user;
-  if (roles.includes(ADMIN_ROLE) || permissions.some((p) => owned.includes(p))) return next();
+  const isAdmin = roles.some((r) => r.toLowerCase() === ADMIN_ROLE.toLowerCase());
+  if (isAdmin || permissions.some((p) => owned.includes(p))) return next();
   next(new HttpError(403, 'Forbidden'));
 };
 
